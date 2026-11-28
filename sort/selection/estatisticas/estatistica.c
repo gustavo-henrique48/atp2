@@ -2,10 +2,10 @@
 #include <stdlib.h>
 
 void selection(int vetor[], int tamanho);
-void menorValor(int vetor[]);
-void maiorValor(int vetor[], int tamanho);
-void mediaValor(int vetor[], int tamanho);
-void qntNumeros(int tamanho);
+void menorValor(int vetor[], FILE *f);
+void maiorValor(int vetor[], int tamanho, FILE *f);
+void mediaValor(int vetor[], int tamanho, FILE *f);
+void qntNumeros(int tamanho, FILE *f);
 void medianaValor(int vetor[], int tamanho);
 void imprimir(int vetor[], int tamanho);
 
@@ -48,11 +48,14 @@ int abrirArq(int **vetor, int *tamanho) {
 }
 
 void imprimir(int vetor[], int tamanho) {
+
+  FILE *f = fopen("Ordenados.txt", "w");
+
   selection(vetor, tamanho);
-  menorValor(vetor);
-  maiorValor(vetor, tamanho);
-  mediaValor(vetor, tamanho);
-  qntNumeros(tamanho);
+  menorValor(vetor, f);
+  maiorValor(vetor, tamanho, f);
+  mediaValor(vetor, tamanho, f);
+  qntNumeros(tamanho, f);
 }
 
 void selection(int vetor[], int tamanho) {
@@ -73,20 +76,24 @@ void selection(int vetor[], int tamanho) {
   }
 }
 
-void menorValor(int vetor[]) { printf("\nO Menor Valor: %d", vetor[0]); }
-
-void maiorValor(int vetor[], int tamanho) {
-  int maior = tamanho - 1;
-  printf("\nO Maior Valor: %d", vetor[maior]);
+void menorValor(int vetor[], FILE *f) {
+  fprintf(f, "O Menor Valor: %d", vetor[0]);
 }
 
-void mediaValor(int vetor[], int tamanho) {
+void maiorValor(int vetor[], int tamanho, FILE *f) {
+  int maior = tamanho - 1;
+  fprintf(f, "\nO Maior Valor: %d", vetor[maior]);
+}
+
+void mediaValor(int vetor[], int tamanho, FILE *f) {
   int media = 0;
   for (int i = 0; i < tamanho; i++) {
     media = media + vetor[i];
   }
   media = media / tamanho;
-  printf("\nA Media: %d", media);
+  fprintf(f, "\nA Media: %d", media);
 }
 
-void qntNumeros(int tamanho) { printf("\nQuantidade De Numeros: %d", tamanho); }
+void qntNumeros(int tamanho, FILE *f) {
+  fprintf(f, "\nQuantidade De Numeros: %d", tamanho);
+}

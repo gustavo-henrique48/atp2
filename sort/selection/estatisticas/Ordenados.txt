@@ -1,0 +1,4 @@
+O Menor Valor: -33
+O Maior Valor: 105
+A Media: 32
+Quantidade De Numeros: 30
