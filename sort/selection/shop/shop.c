@@ -16,19 +16,37 @@ typedef struct {
 } Produto;
 
 int main() {
-  FILE *f = fopen("Produtos.bin", "wb");
-  if (f == NULL) {
-    perror("Error ao Abrir");
-    return 1;
-  }
 
   Produto produtos[] = {{1, 10.0f, COMESTIVEL, "Salgadinho"},
                         {2, 5.34f, LIMPEZA, "Detergente"}};
   int tamanho = sizeof(produtos) / sizeof(produtos[0]);
 
-  fwrite(produtos, sizeof(Produto), tamanho, f);
+  FILE *fEscrita = fopen("Produtos.bin", "wb");
+  if (fEscrita == NULL) {
+    perror("Error ao Escrever o arquivo");
+    return 1;
+  }
 
-  fclose(f);
+  fwrite(&tamanho, sizeof(int), 1, fEscrita);
+  fwrite(produtos, sizeof(Produto), tamanho, fEscrita);
+
+  fclose(fEscrita);
+  // fecha a escrita do arquivo.
+
+  FILE *fLeitura = fopen("Produtos.bin", "rb");
+  if (fLeitura == NULL) {
+    perror("Error ao Ler arquivo");
+    return 1;
+  }
+
+  int qtd = 0;
+  fread(&qtd, sizeof(int), 1, fLeitura);
+
+  Produto *lidos = malloc(qtd * sizeof(Produto));
+  fread(lidos, sizeof(Produto), qtd, fLeitura);
+
+  fclose(fLeitura);
+
   return 0;
 }
 
