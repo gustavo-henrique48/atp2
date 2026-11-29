@@ -1,8 +1,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/select.h>
 
-void selection(int array[], int tamanho);
 void bubble(int array[], int tamanho);
 void insertion(int array[], int tamanho);
 
@@ -14,6 +14,8 @@ typedef struct {
   Categoria categoria;
   char nome[50];
 } Produto;
+
+int selection(Produto *array, int tamanho);
 
 int main() {
 
@@ -27,7 +29,7 @@ int main() {
     return 1;
   }
 
-  fwrite(&tamanho, sizeof(int), 1, fEscrita);
+  fwrite(&tamanho, sizeof(int), 1, fEscrita); // escreve a quantidade de structs
   fwrite(produtos, sizeof(Produto), tamanho, fEscrita);
 
   fclose(fEscrita);
@@ -47,25 +49,55 @@ int main() {
 
   fclose(fLeitura);
 
+  selection(lidos, qtd);
+
+  FILE *f = fopen("ProdutosPrecos.bin", "rb");
+
+  if (f == NULL) {
+    perror("Erro ao abrir");
+    return 1;
+  }
+
+  for (int i = 0; i < qtd; i++) {
+    fread(&produtos, sizeof(Produto), 1, f);
+
+    printf("ID: %d\n", produtos[i].id);
+    printf("Nome: %s\n", produtos[i].nome);
+    printf("Preco: %.2f\n", produtos[i].preco);
+    printf("Categoria: %d\n\n", produtos[i].categoria);
+  }
+
+  free(lidos);
   return 0;
 }
 
-void selection(int array[], int tamanho) {
+int selection(Produto *array, int tamanho) {
   for (int i = 0; i < tamanho - 1; i++) {
     int menorIndice = i;
 
     for (int j = i + 1; j < tamanho; j++) {
-      if (array[j] < array[menorIndice]) {
+      if (array[j].preco > array[menorIndice].preco) {
         menorIndice = j;
       }
     }
 
-    if (array[menorIndice] != array[i]) {
-      int auxiliar = array[i];
+    if (array[menorIndice].preco != array[i].preco) {
+      Produto auxiliar = array[i];
       array[i] = array[menorIndice];
       array[menorIndice] = auxiliar;
     }
   }
+
+  FILE *f = fopen("ProdutosPrecos.bin", "wb");
+  if (f == NULL) {
+    perror("Error ao escrever");
+    return 1;
+  }
+
+  fwrite(array, sizeof(Produto), tamanho, f);
+  fclose(f);
+
+  return 0;
 }
 
 void bubble(int array[], int tamanho) {
